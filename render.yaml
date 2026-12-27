@@ -54,4 +54,3 @@ databases:
     region: oregon
     databaseName: krikbuzz
     user: krik
-    diskSizeGB: 1
