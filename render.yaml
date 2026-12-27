@@ -1,0 +1,63 @@
+services:
+  - type: web
+    name: krikbuzz-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: krikbuzz-live/backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: krikbuzz-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: krikbuzz-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: krikbuzz-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: krikbuzz-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: krikbuzz-db
+          property: password
+      - key: REDIS_URL
+        fromService:
+          name: krikbuzz-cache
+          type: keyvalue
+          property: connectionString
+      - key: FRONTEND_ORIGINS
+        sync: false
+      - key: SIMULATOR_ENABLED
+        value: "true"
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=70.0
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+
+  - type: keyvalue
+    name: krikbuzz-cache
+    plan: free
+    region: singapore
+    maxmemoryPolicy: noeviction
+    persistenceMode: off
+    ipAllowList: []
+
+databases:
+  - name: krikbuzz-db
+    plan: free
+    region: singapore
+    databaseName: krikbuzz
+    user: krik
+    diskSizeGB: 1
