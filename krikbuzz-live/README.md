@@ -62,3 +62,9 @@ Use the exact production Vercel origin in `FRONTEND_ORIGINS`; the wildcard is op
 ## Two backend instances
 
 Run the second backend with `SERVER_PORT=8081 SIMULATOR_ENABLED=false`; both instances must use the same PostgreSQL and Redis. Redis pub/sub fans out balls and chat to connected clients on both instances. The simulator runs only on the first instance and has no automatic failover.
+
+## Temporary Render demo
+
+The repository-root `render.yaml` defines the Spring Boot API, PostgreSQL, and Redis-compatible Key Value services in Singapore. In Render, create a Blueprint from this GitHub repository and provide `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `GEMINI_API_KEY` when prompted (`GEMINI_API_KEY` can be left empty). After the API deploys, set the frontend's `VITE_API_URL` to the API's public `onrender.com` origin and redeploy the frontend.
+
+This Blueprint uses Render's free plans for a temporary demo. Free web services can sleep when idle, the free database expires after 30 days, and free Key Value does not persist data across restarts. Upgrade these services before relying on continuous live simulation or keeping user data.
