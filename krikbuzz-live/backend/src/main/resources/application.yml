@@ -1,0 +1,19 @@
+  spring:
+    datasource: { url: "${DB_URL:jdbc:postgresql://localhost:5432/krikbuzz}", username: "${DB_USER:krik}", password: "${DB_PASSWORD:krik}" }
+    jpa:
+      hibernate: { ddl-auto: update }
+      open-in-view: false
+    data:
+      redis: { host: "${REDIS_HOST:localhost}", repositories: { enabled: false } }
+    task:
+      scheduling:
+        pool: { size: 4 }   # AI calls must never stall the simulator
+
+  app:
+    simulator: ${SIMULATOR_ENABLED:true}
+    gemini:
+      key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+    admin:
+      email: ${ADMIN_EMAIL:}
+      password: ${ADMIN_PASSWORD:}
