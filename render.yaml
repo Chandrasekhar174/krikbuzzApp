@@ -1,9 +1,9 @@
 services:
   - type: web
-    name: krikbuzz-api
+    name: krikbuzzApp
     runtime: docker
     plan: free
-    region: singapore
+    region: oregon
     rootDir: krikbuzz-live/backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
@@ -34,22 +34,16 @@ services:
           type: keyvalue
           property: connectionString
       - key: FRONTEND_ORIGINS
-        sync: false
+        value: https://*.vercel.app
       - key: SIMULATOR_ENABLED
         value: "true"
       - key: JAVA_TOOL_OPTIONS
         value: -XX:MaxRAMPercentage=70.0
-      - key: ADMIN_EMAIL
-        sync: false
-      - key: ADMIN_PASSWORD
-        sync: false
-      - key: GEMINI_API_KEY
-        sync: false
 
   - type: keyvalue
     name: krikbuzz-cache
     plan: free
-    region: singapore
+    region: oregon
     maxmemoryPolicy: noeviction
     persistenceMode: off
     ipAllowList: []
@@ -57,7 +51,7 @@ services:
 databases:
   - name: krikbuzz-db
     plan: free
-    region: singapore
+    region: oregon
     databaseName: krikbuzz
     user: krik
     diskSizeGB: 1
