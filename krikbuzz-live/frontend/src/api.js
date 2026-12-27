@@ -1,5 +1,7 @@
+export const backendUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+
 export async function api(path, body, token) {
-  const res = await fetch('/api' + path, {
+  const res = await fetch(`${backendUrl}/api${path}`, {
     method: body ? 'POST' : 'GET',
     headers: {
       ...(body && { 'Content-Type': 'application/json' }),

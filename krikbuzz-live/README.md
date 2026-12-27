@@ -40,6 +40,25 @@ Open <http://localhost:5173>. Vite proxies `/api` and `/ws` to `http://localhost
 
 Use `Authorization: Bearer <token>` for predictions, chat posts, and the admin-only simulator endpoint.
 
+## Deploy the frontend on Vercel
+
+Deploy the Vite app from this repository with Vercel's project root set to `krikbuzz-live/frontend`, build command `npm run build`, and output directory `dist`. Add `VITE_API_URL` as the public HTTPS origin of the deployed backend, with no trailing slash, then redeploy. The browser uses that URL for both `/api` requests and the `/ws` WebSocket.
+
+The Spring Boot backend needs a continuously running Java service for its scheduled simulator. Deploy it to a persistent Java/container host and provision PostgreSQL and Redis there. Configure these backend environment variables:
+
+```text
+DB_URL=jdbc:postgresql://<host>:<port>/<database>
+DB_USER=<database-user>
+DB_PASSWORD=<database-password>
+REDIS_URL=rediss://default:<redis-password>@<redis-host>:<redis-port>
+FRONTEND_ORIGINS=https://<your-vercel-domain>,https://*.vercel.app
+ADMIN_EMAIL=<admin-email>
+ADMIN_PASSWORD=<long-random-password>
+GEMINI_API_KEY=<optional-gemini-key>
+```
+
+Use the exact production Vercel origin in `FRONTEND_ORIGINS`; the wildcard is optional and permits Vercel preview deployments. Keep database, Redis, admin, and Gemini credentials on the backend only. Vercel's Java-capable Container runtime is currently beta; because this app runs a scheduled simulator, use a persistent backend service unless you have verified your selected Vercel container configuration stays available for that workload.
+
 ## Two backend instances
 
 Run the second backend with `SERVER_PORT=8081 SIMULATOR_ENABLED=false`; both instances must use the same PostgreSQL and Redis. Redis pub/sub fans out balls and chat to connected clients on both instances. The simulator runs only on the first instance and has no automatic failover.

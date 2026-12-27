@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api } from './api'
+import { api, backendUrl } from './api'
 
 const byId = (a, b) => [...new Map([...a, ...b].map(m => [m.id, m])).values()]
   .sort((x, y) => x.id - y.id).slice(-50)
@@ -26,8 +26,11 @@ export function useMatchFeed(id) {
           last = Math.max(0, list.find(m => m.id === id).lastSeq - 30)
         }
         if (stopped) return
-        const scheme = location.protocol === 'https:' ? 'wss' : 'ws'
-        ws = new WebSocket(`${scheme}://${location.host}/ws?matchId=${id}&since=${last}`)
+        const endpoint = new URL(backendUrl || location.origin, location.origin)
+        endpoint.protocol = endpoint.protocol === 'https:' ? 'wss:' : 'ws:'
+        endpoint.pathname = '/ws'
+        endpoint.search = new URLSearchParams({ matchId: id, since: String(last) }).toString()
+        ws = new WebSocket(endpoint)
         ws.onopen = () => { setStatus('Live'); refresh() }
         ws.onclose = retry
         ws.onmessage = e => {
